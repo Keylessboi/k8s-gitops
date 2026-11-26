@@ -213,8 +213,11 @@ metadata:
   namespace: lidarr
 spec:
   type: ClusterIP
+  # Cutover: Lidarr's Service now sends every client (Octo, Prowlarr, the
+  # CronJobs, the Ingress) to cellarr on the same port. Revert this commit to
+  # send them back to Lidarr (docs/runbooks/cellarr-cutover.md, Rollback).
   selector:
-    app.kubernetes.io/name: lidarr
+    app.kubernetes.io/name: cellarr-shadow
   ports:
     - name: http
       port: 8686
