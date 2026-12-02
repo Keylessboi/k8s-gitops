@@ -71,10 +71,12 @@ metadata:
   name: games-mount-scan
   namespace: nextcloud
 spec:
-  schedule: "*/20 * * * *"
+  schedule: "17 * * * *"
   # Was suspended 2026-11-01 because the scan was killed (exit 137) on a saturated
-  # NAS pool. Re-enabled 2026-12-02: a one-off Job from this template completed
-  # in 13s (scan itself ~1s, 0 errors). While suspended, /Games went stale.
+  # NAS pool (/media ~97% used). Re-enabled 2026-12-02: a one-off Job from this
+  # template completed in 13s (scan itself ~1s, 0 errors). While suspended,
+  # /Games went stale. Runs HOURLY (not every 20 min) at :17 to keep load on the
+  # still-busy pool low; a new game may take up to an hour to show in the UI.
   suspend: false
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
