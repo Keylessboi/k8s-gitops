@@ -72,10 +72,10 @@ metadata:
   namespace: nextcloud
 spec:
   schedule: "*/20 * * * *"
-  # Suspended 2026-11-01: the scan execs `occ files:scan` into the live Nextcloud
-  # pod, which on a saturated NAS pool (tank 93% full) times the pod out and
-  # gets the scan killed (exit 137) every run. Re-enable once the pool has room.
-  suspend: true
+  # Was suspended 2026-11-01 because the scan was killed (exit 137) on a saturated
+  # NAS pool. Re-enabled 2026-12-02: a one-off Job from this template completed
+  # in 13s (scan itself ~1s, 0 errors). While suspended, /Games went stale.
+  suspend: false
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 2
