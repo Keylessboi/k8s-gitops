@@ -24,6 +24,10 @@
 # older cellarr-shadow-diff at 04:41 is untouched; suspend it once this one
 # has proven itself.
 #
+# Drift: Lidarr keeps importing between the snapshot and the diff (~6 min), so the
+# migrate container records the snapshot time (/scratch/snapshot-at) and the diff
+# reports differences explained by later changes as DRIFT, not counted as failures.
+#
 # Cutover: suspend this CronJob (runbook, cutover step 5).
 apiVersion: batch/v1
 kind: CronJob
@@ -66,6 +70,7 @@ spec:
               args:
                 - |
                   find /scratch -mindepth 1 -delete
+                  date -u +%Y-%m-%dT%H:%M:%SZ > /scratch/snapshot-at
                   cellarr snapshot /lidarr-config/lidarr.db /scratch/lidarr-snapshot.db
                   cellarr migrate /scratch/lidarr-snapshot.db
                   rm -f /scratch/lidarr-snapshot.db
@@ -161,6 +166,7 @@ spec:
                 - "100"
                 - --no-albums
                 - --known
+                - --wanted-single
               env:
                 - name: LIDARR_API_KEY
                   valueFrom:
@@ -173,10 +179,17 @@ spec:
                   memory: 256Mi
                 limits:
                   cpu: 500m
-                  memory: 1536Mi
+                  # Lidarr's wanted list (~51k albums) is read in one request: ~2 GiB peak
+                  # measured in a probe pod, so 3Gi.
+                  memory: 3Gi
               volumeMounts:
                 - name: script
                   mountPath: /script
+                  readOnly: true
+                # The snapshot time, so the diff can tell drift (Lidarr changed after the
+                # snapshot) from a real difference. Read-only: same RWO volume, same pod.
+                - name: scratch
+                  mountPath: /scratch
                   readOnly: true
           volumes:
             - name: script
