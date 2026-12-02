@@ -86,7 +86,6 @@ helmCharts:
           allowCrossNamespace: true
       service:
         enabled: true
-        type: LoadBalancer
         # Preserve the real client address.
         #
         # With the default `Cluster`, kube-proxy SNATs every inbound packet and
@@ -98,6 +97,9 @@ helmCharts:
         # is no imbalance cost, because every packet already lands on the only
         # node running Traefik.
         spec:
+          # service.type was removed from the chart's values schema in 43.0.0;
+          # it lives under spec now.
+          type: LoadBalancer
           externalTrafficPolicy: Local
         annotations:
           # Pin the forwarded address. The router sends 80/443 here, so any
