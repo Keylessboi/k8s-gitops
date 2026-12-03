@@ -13,7 +13,6 @@ All of these sit behind Traefik with a Let's Encrypt certificate, and every one 
 | `nextcloud.sandstorm.chat` | Files | Nextcloud account, or "Log in with authentik" |
 | `immich.sandstorm.chat` | Photos | Immich account, or "Sign in with Authentik" |
 | `navidrome.sandstorm.chat` | Music streaming | Navidrome account |
-| `remux.sandstorm.chat` | Remux — Jellyfin-compatible media server (Stremio addons + local files + built-in torrent streaming), deployed in parallel with Jellyfin during owner validation; all egress tunnels through AirVPN | Authentik, then Remux (`admin`, password in Doppler `REMUX_ADMIN_PASSWORD`) |
 | `kiwix.sandstorm.chat` | Offline Wikipedia and other archives | none |
 | `grafana.sandstorm.chat` | Dashboards and metrics. **Not published while Grafana is disabled** (`grafana.enabled: false` in apps/monitoring; Ingress removed 2026-10-01) | Grafana account |
 | `books.sandstorm.chat` | Calibre-Web Automated — read and manage the library | Authentik, then CWA |
@@ -22,7 +21,6 @@ All of these sit behind Traefik with a Let's Encrypt certificate, and every one 
 | `prowlarr.sandstorm.chat` | Indexer management | Authentik, then Prowlarr |
 | `bitmagnet.sandstorm.chat` | DHT torrent indexer — crawls the BitTorrent DHT and serves the results as a Torznab indexer to Prowlarr | Authentik |
 | `qui.sandstorm.chat` | Torrent management | Authentik, then qui |
-| `convertx.sandstorm.chat` | File converter — 1000+ formats via ffmpeg, LibreOffice, ImageMagick and friends | Authentik, then ConvertX |
 | `blog.sandstorm.chat` | Blog (Ghost) — public site, no forward-auth by design; admin panel at `/ghost` | Ghost staff account (created once at `/ghost/setup`) |
 | `obsidian.sandstorm.chat` | Obsidian LiveSync — CouchDB-backed vault sync for desktop and mobile clients, no forward-auth (clients speak CouchDB directly) | CouchDB credentials from Doppler (`COUCHDB_USER`/`COUCHDB_PASSWORD`) |
 | `argocd.sandstorm.chat` | GitOps control plane — **LAN and Tailscale only** | ArgoCD admin |

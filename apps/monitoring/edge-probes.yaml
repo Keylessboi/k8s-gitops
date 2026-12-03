@@ -103,11 +103,9 @@ spec:
         - https://authentik.sandstorm.chat/
         - https://nextcloud.sandstorm.chat/
         - https://navidrome.sandstorm.chat/
-        - https://remux.sandstorm.chat/
         - https://lidarr.sandstorm.chat/
         - https://prowlarr.sandstorm.chat/
         - https://qui.sandstorm.chat/
-        - https://convertx.sandstorm.chat/
         - https://alertmanager.sandstorm.chat/
       labels:
         probe_group: edge
