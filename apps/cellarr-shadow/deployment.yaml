@@ -57,7 +57,18 @@ spec:
                 exit 0
               fi
               rm -f /cellarr/lidarr-snapshot.db
-              cellarr snapshot /lidarr-config/lidarr.db /cellarr/lidarr-snapshot.db
+              # Lidarr running: VACUUM INTO straight from its file. Lidarr stopped
+              # cleanly (the cutover): no -shm is left and this mount is read-only,
+              # so SQLite cannot open the WAL database in place. Copy it to
+              # cellarr's own volume and snapshot the copy; Lidarr's volume is
+              # still never written.
+              if ! cellarr snapshot /lidarr-config/lidarr.db /cellarr/lidarr-snapshot.db; then
+                rm -f /cellarr/lidarr-snapshot.db /cellarr/lidarr-copy.db /cellarr/lidarr-copy.db-wal /cellarr/lidarr-copy.db-shm
+                cp /lidarr-config/lidarr.db /cellarr/lidarr-copy.db
+                if [ -f /lidarr-config/lidarr.db-wal ]; then cp /lidarr-config/lidarr.db-wal /cellarr/lidarr-copy.db-wal; fi
+                cellarr snapshot /cellarr/lidarr-copy.db /cellarr/lidarr-snapshot.db
+                rm -f /cellarr/lidarr-copy.db /cellarr/lidarr-copy.db-wal /cellarr/lidarr-copy.db-shm
+              fi
               cellarr migrate /cellarr/lidarr-snapshot.db
               rm -f /cellarr/lidarr-snapshot.db
               date -u +%Y-%m-%dT%H:%M:%SZ > /cellarr/.migrated-from-lidarr
