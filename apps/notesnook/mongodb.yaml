@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mongo
-          image: mongo:8.0.32@sha256:d0d926f94df099bff534b7ee5b5986458131a22489dfff8664509af0c1e2ca9c
+          image: mongo:9.0.8@sha256:f3ab7aaf2a3e69494655e418eb450569a0bb6a1a913c3dc624245a0000bfaf4b
           args: ["--replSet", "rs0", "--bind_ip_all"]
           ports:
             - name: mongo
