@@ -243,7 +243,14 @@ helmCharts:
                     # was 512Mi; the server sits near 1.1Gi (observed 2026-11-06).
                     memory: 1Gi
                   limits:
-                    cpu: "1"
+                    # was "1". On 2026-12-06 the pod sat at 999m (pinned and
+                    # throttled) while the remote ML host was unreachable and
+                    # every upload queued face/CLIP/OCR jobs that fail and
+                    # retry; uploads then took 66-172 s and Traefik answered
+                    # 502/499. The node (k3s-server) was at 27% CPU, so there
+                    # is room. 3 cores lets the API stay responsive while the
+                    # job queue drains.
+                    cpu: "3"
                     memory: 2Gi
       immich:
         persistence:
