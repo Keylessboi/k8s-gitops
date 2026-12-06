@@ -18,6 +18,7 @@ the literal string you are seeing, then read the entry.
 
 | If you are seeing… | Start at |
 |---|---|
+| Immich upload fails or takes minutes; Traefik `POST /api/assets` 502 / 499; `immich-server` pod at its CPU limit; `Machine learning request … failed for all URLs` | Immich uploads 502 with the server pinned at 1 CPU and the remote ML host unreachable — 2026-12-06 |
 | A Job pod stuck in `Init:1/2` for the whole deadline; `Startup probe failed: Get "http://<pod-ip>:8686/ping": … connection refused` while the container's own log says it is ready on `127.0.0.1` | listener bound to loopback, probed by the kubelet on the pod IP — cellarr-shadow-diff-fresh, 2026-11-26 |
 | `validate` red on every push and every Renovate PR: yamllint `[new-line-at-end-of-file] no new line character at the end of file` | trailing newline lost when the last entry was cut — 2026-11-26 |
 | Octo admin panel shows Lidarr erroring; Lidarr pod `Running` but `0/1`, `OutOfMemoryException` in its log | Lidarr wedged by a .NET OOM, never OOMKilled — 2026-11-15 |
@@ -176,6 +177,18 @@ hand (`POST /command {"name":"SearchSniper"}`, the command class in the DLL):
 After any plugin restore, POST every client and indexer to its `/test` endpoint
 and then run one real search; the test button alone would not have caught an
 empty cookie file being fine.
+
+## 2026-12-06 — Immich uploads 502 / time out: server pinned at 1 CPU, remote ML host unreachable
+
+**Symptom.** A friend uploading to a shared album (upload via share key) got a failed upload. Traefik logged `POST /api/assets` as 502 after 75 s and as 499 (client gave up); the owner's own uploads logged 502/499 at 17:31-17:33 UTC. Uploads that did succeed took 66-172 s. Pod restart count was 0.
+
+**Root cause.** Two things at once. (1) `immich-server` ran at 999m of its 1-core limit, so it was throttled (1.5Gi of 2Gi memory; node `k3s-server` was at 27% CPU, so the limit was the constraint, not the machine). (2) The remote machine-learning host `192.168.1.153:3003` did not answer (curl from the NAS timed out; the server logged `fetch failed`, `other side closed`), so every upload queued face detection, Smart Search and OCR jobs that fail and retry, and the nightly thumbnail run logged many `Failed to decode DCT block` errors on top. The remote `immich-ml` container was also still to be moved to v3.3.6 by hand after #277.
+
+**Fix.** immich-server CPU limit 1 to 3 cores (PR #311). This does not fix the ML host: the `immich-ml` container on the backup host has to be started and moved to v3.3.6 by hand.
+
+**Prevention.** None yet. Worth adding: an alert on `immich-server` CPU throttling, and a probe on the ML host.
+
+**Confidence.** PROBABLE. The throttling and the unreachable ML host were both observed directly. That they are what made the upload fail is inferred from the timing; it was not reproduced, and the ML host's state was not checked from the host itself.
 
 ## 2026-11-26 — cellarr-shadow-diff-fresh pod stuck in Init:1/2: startup probe "connection refused"
 
