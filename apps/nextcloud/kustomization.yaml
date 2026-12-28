@@ -43,7 +43,7 @@ resources:
 helmCharts:
   - name: nextcloud
     repo: https://nextcloud.github.io/helm/
-    version: 9.4.6
+    version: 9.4.7
     releaseName: nextcloud
     namespace: nextcloud
     valuesInline:
