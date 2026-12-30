@@ -430,7 +430,7 @@ spec:
           # v3.41.3 pinned: v3.40.0 aborts at startup on this LXC's IPv6
           # link-local address ("for ip6tables: failed cleaning up test
           # rule"). v3.41.3 does not.
-          image: qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+          image: qmcgaw/gluetun:v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
           # CLEAR STALE WIREGUARD RULES BEFORE STARTING.
           #
           # A container restart keeps the pod's network namespace, so if
