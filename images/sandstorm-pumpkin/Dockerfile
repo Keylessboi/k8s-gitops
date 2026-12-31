@@ -33,7 +33,7 @@ RUN curl -fsSL --retry 5 --retry-delay 5 -o /tmp/pumpkin \
  && echo "${PUMPKIN_SHA256}  /tmp/pumpkin" | sha256sum -c - \
  && chmod 0555 /tmp/pumpkin
 
-FROM busybox:1.38@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
+FROM busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
 COPY --from=fetch /tmp/pumpkin /opt/pumpkin/pumpkin
 COPY --from=plugin /src/target/wasm32-wasip2/release/sandstorm_games.wasm /opt/pumpkin/plugins/sandstorm_games.wasm
 COPY --from=plugin /smp/target/wasm32-wasip2/release/sandstorm_smp.wasm /opt/pumpkin/smp-plugins/sandstorm_smp.wasm
