@@ -24,7 +24,7 @@ RUN cargo build --release --locked --target wasm32-wasip2
 COPY plugins/sandstorm-smp/ /smp/
 RUN cd /smp && cargo build --release --locked --target wasm32-wasip2
 
-FROM curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93 AS fetch
+FROM curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c AS fetch
 # Static musl build: runs on busybox, no libc to match.
 ARG PUMPKIN_TAG=0.2.1%2B26.3-26.51
 ARG PUMPKIN_SHA256=501c00212a268be3a1108f394d2599cee3af8504184b1d2b69d027bcf5296208
